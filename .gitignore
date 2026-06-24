@@ -1,0 +1,9 @@
+.env
+database.db
+services/templates/database/database.db
+__pycache__/
+*.pyc
+.venv/
+venv/
+.local_config/
+

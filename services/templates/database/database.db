@@ -1,0 +1,101 @@
+import sqlite3
+
+DB_NAME = "database.db"
+
+
+# -----------------------------
+# CONNECT DATABASE
+# -----------------------------
+def get_connection():
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+# -----------------------------
+# INIT DATABASE (CREATE TABLE)
+# -----------------------------
+def init_db():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            topic TEXT NOT NULL,
+            content TEXT NOT NULL,
+            image_url TEXT NOT NULL,
+            status TEXT DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+# -----------------------------
+# INSERT NEW POST
+# -----------------------------
+def create_post(topic, content, image_url):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO posts (topic, content, image_url, status)
+        VALUES (?, ?, ?, 'pending')
+    """, (topic, content, image_url))
+
+    conn.commit()
+    post_id = cursor.lastrowid
+    conn.close()
+
+    return post_id
+
+
+# -----------------------------
+# GET POST BY ID
+# -----------------------------
+def get_post(post_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM posts WHERE id = ?", (post_id,))
+    post = cursor.fetchone()
+
+    conn.close()
+    return post
+
+
+# -----------------------------
+# UPDATE STATUS
+# -----------------------------
+def update_status(post_id, status):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE posts
+        SET status = ?
+        WHERE id = ?
+    """, (status, post_id))
+
+    conn.commit()
+    conn.close()
+
+
+# -----------------------------
+# UPDATE CONTENT (FOR DECLINE FLOW)
+# -----------------------------
+def update_post_content(post_id, content, image_url):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE posts
+        SET content = ?, image_url = ?, status = 'regenerated'
+        WHERE id = ?
+    """, (content, image_url, post_id))
+
+    conn.commit()
+    conn.close()
