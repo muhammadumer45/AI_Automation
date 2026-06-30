@@ -1,9 +1,14 @@
 from groq import Groq
 from config import GROQ_API_KEY
 
-client = Groq(api_key=GROQ_API_KEY)
-
 def generate_content(topic):
+    if not GROQ_API_KEY:
+        raise RuntimeError(
+            "GROQ_API_KEY is missing. Add it to a .env file or set it in PowerShell."
+        )
+
+    client = Groq(api_key=GROQ_API_KEY)
+
     prompt = f"""
     You are a LinkedIn expert.
 

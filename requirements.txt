@@ -1,5 +1,5 @@
-flask
+fastapi
+uvicorn
 requests
 python-dotenv
 groq
-sqlite3

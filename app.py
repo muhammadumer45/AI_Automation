@@ -83,13 +83,13 @@ def approve(post_id: int):
     conn = sqlite3.connect(DB_NAME)
     c = conn.cursor()
 
-    c.execute("SELECT content FROM posts WHERE id=?", (post_id,))
+    c.execute("SELECT content, image FROM posts WHERE id=?", (post_id,))
     post = c.fetchone()
 
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
 
-    post_to_linkedin(post[0])
+    post_to_linkedin(post[0], post[1])
 
     c.execute("UPDATE posts SET status='posted' WHERE id=?", (post_id,))
     conn.commit()
